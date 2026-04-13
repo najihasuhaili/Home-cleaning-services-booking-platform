@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="top-links">
+            <a href="../customer/login.html">Customer Login</a>
+            <a href="../customer/register.html">Customer Register</a>
+        </div>
+
+        <div class="logo">
+            <h1>🌸 CleanEase Admin</h1>
+            <p>Manage bookings and customer requests</p>
+        </div>
+
+        <div class="form-title">Admin Login</div>
+
+        <div id="loginMessage" class="message"></div>
+
+        <form onsubmit="loginUser(event, 'admin')">
+            <div class="input-group">
+                <label>Admin Email</label>
+                <input type="email" id="email" placeholder="Enter admin email" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn">Login as Admin</button>
+        </form>
+
+        <div class="small-note">Restricted for admin only</div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+</body>
+</html>

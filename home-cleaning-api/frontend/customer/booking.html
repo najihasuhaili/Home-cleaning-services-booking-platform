@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Service | CleanEase</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+    body {
+      display: block;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #ffe4ec, #ffd6e7);
+      min-height: 100vh;
+    }
+
+    .page-wrapper {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .top-bar h1 {
+      color: #d63384;
+      font-size: 32px;
+    }
+
+    .top-bar p {
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions a,
+    .top-actions button {
+      text-decoration: none;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #c2185b;
+      border: 1px solid #f3b4cb;
+    }
+
+    .btn-outline:hover {
+      background: #fff0f6;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff5fa2, #d63384);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+    }
+
+    .booking-box {
+      background: white;
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(255, 105, 180, 0.12);
+    }
+
+    .booking-box h2 {
+      color: #c2185b;
+      margin-bottom: 10px;
+    }
+
+    .booking-box p {
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .message-box {
+      margin-bottom: 20px;
+      padding: 14px;
+      border-radius: 14px;
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .message-success {
+      background: #ffe6f0;
+      color: #a61e5c;
+      border: 1px solid #f7b2d0;
+      display: block;
+    }
+
+    .message-error {
+      background: #fff0f3;
+      color: #c1121f;
+      border: 1px solid #f8b4c0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <div class="top-bar">
+      <div>
+        <h1>🧼 Book a Cleaning Service</h1>
+        <p>Fill in the details below to submit your booking request</p>
+      </div>
+
+      <div class="top-actions">
+        <a href="services.html" class="btn-outline">← View Services</a>
+        <a href="history.html" class="btn-outline">Booking History</a>
+        <button class="btn-primary" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div id="messageBox" class="message-box"></div>
+
+    <div class="booking-box">
+      <h2>Booking Form</h2>
+      <p>Please choose your preferred cleaning service and booking details.</p>
+
+      <form id="bookingForm">
+        <div class="input-group">
+          <label>Select Service</label>
+          <select id="service_id" required>
+            <option value="">Loading services...</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Booking Date</label>
+          <input type="date" id="booking_date" required />
+        </div>
+
+        <div class="input-group">
+          <label>Booking Time</label>
+          <input type="text" id="booking_time" placeholder="Example: 10:00 AM" required />
+        </div>
+
+        <div class="input-group">
+          <label>Service Address</label>
+          <textarea id="address" rows="4" placeholder="Enter full address" required></textarea>
+        </div>
+
+        <div class="input-group">
+          <label>Special Note (Optional)</label>
+          <textarea id="special_note" rows="4" placeholder="Any extra request or note"></textarea>
+        </div>
+
+        <button type="submit" class="btn">Submit Booking</button>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    if (!token || role !== "customer") {
+      window.location.href = "login.html";
+    }
+
+    const SERVICES_API = "http://localhost:8080/home-cleaning-api/api/services/get_all.php";
+    const CREATE_BOOKING_API = "http://localhost:8080/home-cleaning-api/api/bookings/create.php";
+
+    const serviceDropdown = document.getElementById("service_id");
+    const messageBox = document.getElementById("messageBox");
+
+    function showMessage(text, type = "success") {
+      messageBox.className = `message-box ${type === "success" ? "message-success" : "message-error"}`;
+      messageBox.innerText = text;
+      messageBox.style.display = "block";
+
+      setTimeout(() => {
+        messageBox.style.display = "none";
+      }, 3000);
+    }
+
+    async function loadServices() {
+      try {
+        const response = await fetch(SERVICES_API);
+        const data = await response.json();
+
+        console.log("SERVICES DROPDOWN:", data);
+
+        if (data.status === "success" && data.data.length > 0) {
+          serviceDropdown.innerHTML = `<option value="">-- Select a Service --</option>`;
+
+          data.data.forEach(service => {
+            const option = document.createElement("option");
+            option.value = service.id;
+            option.textContent = `${service.service_name} (${service.duration})`;
+            serviceDropdown.appendChild(option);
+          });
+        } else {
+          serviceDropdown.innerHTML = `<option value="">No services available</option>`;
+        }
+      } catch (error) {
+        console.error("Error loading services:", error);
+        serviceDropdown.innerHTML = `<option value="">Failed to load services</option>`;
+      }
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const service_id = document.getElementById("service_id").value;
+      const booking_date = document.getElementById("booking_date").value;
+      const booking_time = document.getElementById("booking_time").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const special_note = document.getElementById("special_note").value.trim();
+
+      try {
+        const response = await fetch(CREATE_BOOKING_API, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": token
+          },
+          body: JSON.stringify({
+            service_id,
+            booking_date,
+            booking_time,
+            address,
+            special_note
+          })
+        });
+
+        const data = await response.json();
+        console.log("BOOKING RESPONSE:", data);
+
+        if (data.status === "success") {
+          showMessage(data.message, "success");
+          document.getElementById("bookingForm").reset();
+
+          setTimeout(() => {
+            window.location.href = "history.html";
+          }, 1500);
+        } else {
+          showMessage(data.message || "Booking failed.", "error");
+        }
+      } catch (error) {
+        console.error("Booking error:", error);
+        showMessage("Something went wrong while submitting booking.", "error");
+      }
+    });
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    loadServices();
+  </script>
+</body>
+</html>

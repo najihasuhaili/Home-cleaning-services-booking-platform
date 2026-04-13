@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking History | CleanEase</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+    body {
+      display: block;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #ffe4ec, #ffd6e7);
+      min-height: 100vh;
+    }
+
+    .page-wrapper {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .top-bar h1 {
+      color: #d63384;
+      font-size: 32px;
+    }
+
+    .top-bar p {
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions a,
+    .top-actions button {
+      text-decoration: none;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #c2185b;
+      border: 1px solid #f3b4cb;
+    }
+
+    .btn-outline:hover {
+      background: #fff0f6;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff5fa2, #d63384);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+    }
+
+    .history-box {
+      background: white;
+      border-radius: 24px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 15px 35px rgba(255, 105, 180, 0.12);
+    }
+
+    .history-box h2 {
+      color: #c2185b;
+      margin-bottom: 10px;
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .booking-card {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 15px 35px rgba(255, 105, 180, 0.12);
+      transition: 0.3s;
+    }
+
+    .booking-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .booking-card h3 {
+      color: #d63384;
+      margin-bottom: 10px;
+      font-size: 21px;
+    }
+
+    .booking-card p {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: capitalize;
+      margin-bottom: 14px;
+    }
+
+    .pending { background: #fff3cd; color: #856404; }
+    .confirmed { background: #d4edda; color: #155724; }
+    .rejected { background: #f8d7da; color: #721c24; }
+    .completed { background: #d1ecf1; color: #0c5460; }
+    .cancelled { background: #ececec; color: #555; }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .action-buttons button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .edit-btn {
+      background: #fff0f6;
+      color: #c2185b;
+    }
+
+    .cancel-btn {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .message-box {
+      margin-bottom: 20px;
+      padding: 14px;
+      border-radius: 14px;
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .message-success {
+      background: #ffe6f0;
+      color: #a61e5c;
+      border: 1px solid #f7b2d0;
+      display: block;
+    }
+
+    .message-error {
+      background: #fff0f3;
+      color: #c1121f;
+      border: 1px solid #f8b4c0;
+      display: block;
+    }
+
+    .loading-message,
+    .empty-message {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      color: #666;
+      box-shadow: 0 15px 35px rgba(255, 105, 180, 0.1);
+    }
+
+    .edit-form {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #f7d3e1;
+      display: none;
+    }
+
+    .edit-form input,
+    .edit-form textarea {
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <div class="top-bar">
+      <div>
+        <h1>📖 My Booking History</h1>
+        <p>Review, update, or cancel your existing bookings</p>
+      </div>
+
+      <div class="top-actions">
+        <a href="index.html" class="btn-outline">← Home</a>
+        <a href="services.html" class="btn-outline">View Services</a>
+        <button class="btn-primary" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="history-box">
+      <h2>Hello <span id="userName">Customer</span> </h2>
+      <p>This page displays all bookings you have made in the system.</p>
+    </div>
+
+    <div id="messageBox" class="message-box"></div>
+    <div id="loadingMessage" class="loading-message">Loading your bookings...</div>
+    <div id="bookingContainer" class="booking-grid" style="display:none;"></div>
+
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+    const userName = localStorage.getItem("userName");
+
+    if (!token || role !== "customer") {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("userName").innerText = userName || "Customer";
+
+    const GET_BOOKINGS_API = "http://localhost:8080/home-cleaning-api/api/bookings/get_my_bookings.php";
+    const UPDATE_BOOKING_API = "http://localhost:8080/home-cleaning-api/api/bookings/update.php";
+    const CANCEL_BOOKING_API = "http://localhost:8080/home-cleaning-api/api/bookings/cancel.php";
+
+    const bookingContainer = document.getElementById("bookingContainer");
+    const loadingMessage = document.getElementById("loadingMessage");
+    const messageBox = document.getElementById("messageBox");
+
+    function showMessage(text, type = "success") {
+      messageBox.className = `message-box ${type === "success" ? "message-success" : "message-error"}`;
+      messageBox.innerText = text;
+      messageBox.style.display = "block";
+
+      setTimeout(() => {
+        messageBox.style.display = "none";
+      }, 3000);
+    }
+
+    async function loadBookings() {
+      try {
+        const response = await fetch(GET_BOOKINGS_API, {
+          headers: {
+            "Authorization": token
+          }
+        });
+
+        const data = await response.json();
+        console.log("MY BOOKINGS:", data);
+
+        if (data.status === "success" && data.data.length > 0) {
+          loadingMessage.style.display = "none";
+          bookingContainer.style.display = "grid";
+          bookingContainer.innerHTML = "";
+
+          data.data.forEach(booking => {
+            const card = document.createElement("div");
+            card.className = "booking-card";
+
+            const canEdit = booking.status === "pending";
+
+            card.innerHTML = `
+              <span class="status-badge ${booking.status}">${booking.status}</span>
+              <h3>${booking.service_name}</h3>
+              <p><strong>Category:</strong> ${booking.category}</p>
+              <p><strong>Date:</strong> ${booking.booking_date}</p>
+              <p><strong>Time:</strong> ${booking.booking_time}</p>
+              <p><strong>Address:</strong> ${booking.address}</p>
+              <p><strong>Special Note:</strong> ${booking.special_note || "-"}</p>
+              <p><strong>Created At:</strong> ${booking.created_at}</p>
+
+              ${canEdit ? `
+              <div class="action-buttons">
+                <button class="edit-btn" onclick="toggleEditForm(${booking.id})">Edit</button>
+                <button class="cancel-btn" onclick="cancelBooking(${booking.id})">Cancel</button>
+              </div>
+
+              <div class="edit-form" id="editForm-${booking.id}">
+                <div class="input-group">
+                  <label>New Booking Date</label>
+                  <input type="date" id="date-${booking.id}" value="${booking.booking_date}" />
+                </div>
+
+                <div class="input-group">
+                  <label>New Booking Time</label>
+                  <input type="text" id="time-${booking.id}" value="${booking.booking_time}" />
+                </div>
+
+                <div class="input-group">
+                  <label>New Address</label>
+                  <textarea id="address-${booking.id}" rows="3">${booking.address}</textarea>
+                </div>
+
+                <div class="input-group">
+                  <label>New Special Note</label>
+                  <textarea id="note-${booking.id}" rows="3">${booking.special_note || ""}</textarea>
+                </div>
+
+                <button class="btn" onclick="updateBooking(${booking.id})">Save Changes</button>
+              </div>
+              ` : ""}
+            `;
+
+            bookingContainer.appendChild(card);
+          });
+        } else {
+          loadingMessage.className = "empty-message";
+          loadingMessage.innerText = "No bookings found yet.";
+        }
+      } catch (error) {
+        console.error("Error loading bookings:", error);
+        loadingMessage.className = "empty-message";
+        loadingMessage.innerText = "Failed to load booking history.";
+      }
+    }
+
+    function toggleEditForm(id) {
+      const form = document.getElementById(`editForm-${id}`);
+      form.style.display = form.style.display === "block" ? "none" : "block";
+    }
+
+    async function updateBooking(id) {
+      const booking_date = document.getElementById(`date-${id}`).value;
+      const booking_time = document.getElementById(`time-${id}`).value.trim();
+      const address = document.getElementById(`address-${id}`).value.trim();
+      const special_note = document.getElementById(`note-${id}`).value.trim();
+
+      try {
+        const response = await fetch(`${UPDATE_BOOKING_API}?id=${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": token
+          },
+          body: JSON.stringify({
+            booking_date,
+            booking_time,
+            address,
+            special_note
+          })
+        });
+
+        const data = await response.json();
+        console.log("UPDATE BOOKING:", data);
+
+        if (data.status === "success") {
+          showMessage(data.message, "success");
+          loadBookings();
+        } else {
+          showMessage(data.message || "Failed to update booking.", "error");
+        }
+      } catch (error) {
+        console.error("Update booking error:", error);
+        showMessage("Something went wrong while updating booking.", "error");
+      }
+    }
+
+    async function cancelBooking(id) {
+  const token = localStorage.getItem("token");
+
+  if (!confirm("Are you sure you want to cancel this booking?")) return;
+
+  try {
+    const response = await fetch(CANCEL_BOOKING_API, {
+      method: "POST", // 🔥 CHANGE THIS
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": token
+      },
+      body: JSON.stringify({ id }) // 🔥 SEND IN BODY
+    });
+
+    const data = await response.json();
+
+    console.log("DELETE RESPONSE:", data);
+
+    if (data.status === "success") {
+      alert("Booking deleted successfully");
+      loadBookings(); // better than reload
+    } else {
+      alert(data.message);
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("Something went wrong while cancelling booking.");
+  }
+}
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>

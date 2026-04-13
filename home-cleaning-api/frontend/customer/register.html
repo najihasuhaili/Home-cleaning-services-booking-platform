@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Register</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>✨ CleanEase</h1>
+            <p>Home Cleaning Services Booking Platform</p>
+        </div>
+
+        <div class="form-title">Customer Register</div>
+
+        <div id="registerMessage" class="message"></div>
+
+        <form id="registerForm" onsubmit="registerUser(event)">
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="text" id="phone" placeholder="Enter your phone number">
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Create password" required>
+            </div>
+
+            <button type="submit" class="btn">Register</button>
+        </form>
+
+        <div class="switch-link">
+            Already have an account? <a href="login.html">Login here</a>
+        </div>
+
+        <div class="small-note">For customer use only</div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+</body>
+</html>
